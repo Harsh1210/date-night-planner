@@ -181,6 +181,10 @@ body::before{
 .copied.is-on{opacity:1}
 .signoff{margin-top:38px;padding-top:20px;border-top:1px solid var(--surface-2);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
 
+.foot{position:relative;z-index:1;text-align:center;padding:0 var(--pad) 32px;font-size:12.5px;color:var(--muted)}
+.foot a{color:var(--sky);text-underline-offset:3px}
+.foot a:hover{color:var(--sun)}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -260,6 +264,10 @@ body::before{
   </section>
 
 </div>
+
+<footer class="foot">
+  <a href="https://github.com/Harsh1210/date-night-planner" target="_blank" rel="noopener">View on GitHub</a>
+</footer>
 
 <script>
 /* ================= EDIT THESE =================

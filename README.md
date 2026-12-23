@@ -109,6 +109,9 @@ are hidden and the finale is just your closing question.
   variables.
 - **Icon:** the steaming-dish `<svg class="mark">` on the first screen. Replace it
   with any inline SVG or an `<img>`.
+- **Footer link:** the "View on GitHub" link in `<footer class="foot">` points to
+  this template's repo. Point it at your own fork, or delete the footer before you
+  send the invite.
 - **The dodge:** the `excuses` array in the script holds the labels "I can't"
   cycles through.
 
