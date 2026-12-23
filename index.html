@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Date Night Planner</title>
+<meta name="description" content="A single-file, interactive date invite and itinerary: a playful yes/no ask, stops that unlock one at a time, ratings, and an optional Apple Wallet ticket.">
+<meta name="keywords" content="date ideas, date night, date planner, date invite, itinerary, apple wallet, wallet pass, invitation, html template, github pages">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..800&display=swap" rel="stylesheet">
+<style>
+/* ---------- tokens : navy field, yellow line ---------- */
+:root{
+  --navy:#0a2544;
+  --surface:#123159;
+  --surface-2:#1d4778;
+  --rail:#2f5f95;
+  --sun:#ffd23f;       /* the line, the progress, the score */
+  --sky:#5cc6f5;       /* secondary blue accent */
+  --steam:#eaf3ff;
+  --muted:#93b6d9;
+  --go:#8ce0b4;
+
+  --display:"Fraunces",Georgia,"Times New Roman",serif;
+  --body:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --r:14px;
+  --pad:clamp(18px,5vw,28px);
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{
+  background:var(--navy);
+  color:var(--steam);
+  font-family:var(--body);
+  font-size:16px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(58vw 40vw at 10% -6%, rgba(255,210,63,.16), transparent 62%),
+    radial-gradient(54vw 44vw at 98% 102%, rgba(92,198,245,.16), transparent 62%);
+}
+.wrap{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:0 var(--pad) 72px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:6px}
+
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--sun);margin:0 0 14px}
+.display{font-family:var(--display);font-weight:700;font-variation-settings:"SOFT" 40,"WONK" 1;line-height:1.02;letter-spacing:-.02em;margin:0}
+
+/* ---------- 1. the ask ---------- */
+.ask{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:52px 0}
+.mark{width:92px;height:92px;margin:0 0 24px;display:block}
+.wisp{transform-origin:center;animation:rise 3.4s ease-in-out infinite}
+.wisp:nth-child(2){animation-delay:.5s}
+.wisp:nth-child(3){animation-delay:1s}
+@keyframes rise{0%{opacity:0;transform:translateY(4px) scaleY(.8)}35%{opacity:.85}100%{opacity:0;transform:translateY(-13px) scaleY(1.25)}}
+
+.ask__title{font-size:clamp(36px,10vw,58px)}
+.ask__title em{font-style:italic;color:var(--sun);font-variation-settings:"SOFT" 60,"WONK" 1}
+.ask__body{color:var(--muted);font-size:17px;max-width:36ch;margin:22px 0 0}
+.ask__body strong{color:var(--steam);font-weight:600}
+
+.prev{margin:26px 0 0;padding:14px 18px;border-left:4px solid var(--sun);background:rgba(255,210,63,.10);border-radius:0 10px 10px 0}
+.prev__label{font-size:10.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--sun);margin:0 0 4px}
+.prev__text{margin:0;font-size:14.5px;color:var(--muted)}
+.prev__text em{color:var(--steam);font-style:normal;font-weight:600}
+
+.plan{margin:32px 0 0;border:1px solid var(--surface-2);border-radius:var(--r);background:var(--surface);padding:22px}
+.plan__label{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--sky);margin:0 0 18px}
+.plan__list{list-style:none;margin:0;padding:0}
+.plan__wallet{display:inline-block;margin-top:20px;text-decoration:none}
+.plan__item{position:relative;padding:0 0 16px 30px;font-size:14.5px}
+.plan__item:last-child{padding-bottom:0}
+.plan__item::before{content:"";position:absolute;left:5px;top:16px;bottom:-2px;width:3px;background:var(--sun);opacity:.55}
+.plan__item:last-child::before{display:none}
+.plan__item::after{content:"";position:absolute;left:0;top:7px;width:13px;height:13px;border-radius:50%;border:3px solid var(--sun);background:var(--navy)}
+.plan__item:last-child::after{background:var(--sun)}
+.plan__item b{font-weight:600;color:var(--steam)}
+.plan__item span{color:var(--muted)}
+
+.ask__buttons{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:34px;min-height:66px}
+
+/* ---------- buttons ---------- */
+.btn{
+  font-family:var(--body);font-size:15px;font-weight:700;
+  border:0;border-radius:999px;padding:15px 30px;cursor:pointer;
+  background:var(--sun);color:#0a2544;
+  transition:transform .22s cubic-bezier(.2,.9,.3,1.3),box-shadow .2s ease,background .2s ease,color .2s ease;
+  box-shadow:0 8px 26px -12px rgba(255,210,63,.95);transform-origin:center;
+}
+.btn:hover{box-shadow:0 14px 32px -12px rgba(255,210,63,1)}
+.btn--ghost{background:transparent;color:var(--sky);border:1.5px solid var(--rail);box-shadow:none;padding:14px 24px;font-weight:600}
+.btn--ghost:hover{color:var(--steam);border-color:var(--sky);box-shadow:none}
+.btn--small{padding:12px 22px;font-size:14px}
+.btn[disabled]{opacity:.38;cursor:not-allowed;box-shadow:none}
+#no{position:relative;transition:transform .3s cubic-bezier(.2,.9,.3,1.3),font-size .3s ease,opacity .3s ease}
+
+.linkish{background:none;border:0;padding:0;cursor:pointer;font-family:var(--body);font-size:12.5px;color:var(--sky);text-decoration:underline;text-underline-offset:3px}
+.linkish:hover{color:var(--sun)}
+
+/* ---------- 2. the line ---------- */
+.journey{display:none;padding-top:48px}
+.journey.is-on{display:block}
+.journey__title{font-size:clamp(27px,7vw,38px);margin-bottom:10px}
+.journey__meta{color:var(--muted);font-size:12.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;margin:0 0 10px}
+.journey__meta span{color:var(--sun)}
+.journey__tools{margin:0 0 34px;display:flex;gap:18px;flex-wrap:wrap}
+
+.stops{list-style:none;margin:0;padding:0}
+.stop{position:relative;padding:0 0 30px 54px;border-radius:12px}
+.stop::before{content:"";position:absolute;left:15px;top:8px;bottom:-2px;width:4px;background:var(--rail);border-radius:2px;transition:background .5s ease}
+.stop:last-child::before{bottom:auto;height:22px}
+.stop.is-done::before{background:var(--sun)}
+.stop.is-current::before{background:linear-gradient(var(--sun) 22px,var(--rail) 22px)}
+
+.stop__dot{
+  position:absolute;left:6px;top:8px;width:22px;height:22px;border-radius:50%;
+  border:4px solid var(--rail);background:var(--navy);
+  transition:border-color .4s ease,background .4s ease,transform .4s ease;
+  display:grid;place-items:center
+}
+.stop.is-done .stop__dot{border-color:var(--sun);background:var(--sun)}
+.stop.is-done .stop__dot::after{content:"";width:5px;height:9px;margin-top:-2px;border:solid #0a2544;border-width:0 2.5px 2.5px 0;transform:rotate(43deg)}
+.stop.is-current .stop__dot{border-color:var(--sun);transform:scale(1.2);animation:pulse 2.2s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,210,63,.55)}70%{box-shadow:0 0 0 13px rgba(255,210,63,0)}100%{box-shadow:0 0 0 0 rgba(255,210,63,0)}}
+
+.stop__time{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--sky);display:block;margin-bottom:5px}
+.stop.is-current .stop__time{color:var(--sun)}
+.stop__name{font-family:var(--display);font-weight:600;font-variation-settings:"SOFT" 30,"WONK" 1;font-size:23px;line-height:1.2;letter-spacing:-.01em;margin:0}
+.stop__where{font-size:13px;color:var(--muted);margin:5px 0 0}
+
+.stop.is-locked{opacity:.3}
+.stop.is-locked .stop__body,.stop.is-done .stop__body{display:none}
+
+/* revisiting a finished stop */
+.stop.is-done{cursor:pointer}
+.stop.is-done:hover,.stop.is-done:focus-visible{background:rgba(92,198,245,.07)}
+.stop__revisit{display:none;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sky);margin:8px 0 0}
+.stop.is-done .stop__revisit{display:block}
+
+.stop__body{margin-top:16px;background:var(--surface);border:1px solid var(--surface-2);border-radius:var(--r);padding:20px;animation:slide .5s cubic-bezier(.2,.7,.3,1) both}
+@keyframes slide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.stop__note{margin:0;font-size:15.5px;color:#d5e6f7}
+.stop__note + .stop__note{margin-top:12px}
+.stop__note em{color:var(--sun);font-style:normal;font-weight:600}
+.stop__foot{margin-top:20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+
+.stop__score{display:none;margin-top:8px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sun)}
+.stop.is-done .stop__score.has-score{display:block}
+
+/* ---------- rating ---------- */
+.rate{margin-top:20px;padding-top:18px;border-top:1px solid var(--surface-2)}
+.rate__label{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--sky);margin:0 0 12px}
+.rate__row{display:flex;gap:10px}
+.rate__btn{width:40px;height:40px;border-radius:50%;cursor:pointer;padding:0;border:2px solid var(--rail);background:transparent;font-family:var(--body);font-size:13px;font-weight:700;color:var(--muted);transition:all .18s ease}
+.rate__btn:hover{border-color:var(--sun);color:var(--sun);transform:translateY(-2px)}
+.rate__btn.is-on{background:var(--sun);border-color:var(--sun);color:#0a2544}
+
+/* ---------- finale ---------- */
+.finale{display:none}
+.finale.is-on{display:block;animation:slide .6s cubic-bezier(.2,.7,.3,1) both}
+.verdict{border:1px solid var(--rail);border-radius:var(--r);padding:22px;background:linear-gradient(160deg,rgba(255,210,63,.16),rgba(92,198,245,.10));margin-bottom:26px}
+.verdict__label{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--sun);margin:0 0 8px}
+.verdict__name{font-family:var(--display);font-weight:700;font-size:27px;line-height:1.15;margin:0}
+.verdict__sub{color:var(--muted);font-size:14px;margin:8px 0 0}
+.card{border:1px solid var(--surface-2);border-radius:var(--r);background:var(--surface);padding:20px;margin-bottom:26px}
+.card__label{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--sky);margin:0 0 14px}
+.board{list-style:none;margin:0;padding:0}
+.board li{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--surface-2);font-size:15px}
+.board li:last-child{border-bottom:0}
+.board b{font-weight:500;color:#d5e6f7}
+.board span{font-weight:700;color:var(--sun);font-variant-numeric:tabular-nums}
+.board .past b,.board .past span{color:var(--muted)}
+.finale__title{font-size:clamp(29px,8vw,42px);margin-bottom:16px}
+.finale__body{color:var(--muted);font-size:17px;margin:0 0 26px}
+.finale__body strong{color:var(--steam);font-weight:600}
+.copied{color:var(--go);font-size:14px;font-weight:600;opacity:0;transition:opacity .3s ease}
+.copied.is-on{opacity:1}
+.signoff{margin-top:38px;padding-top:20px;border-top:1px solid var(--surface-2);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ 1. THE ASK ============ -->
+  <section class="ask" id="ask">
+    <svg class="mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <g stroke="#ffd23f" stroke-width="2.2" stroke-linecap="round" opacity=".95">
+        <path class="wisp" d="M22 17c3-3.2 0-6.4 2.6-9.6"/>
+        <path class="wisp" d="M32 14c3-3.2 0-6.4 2.6-9.6"/>
+        <path class="wisp" d="M42 17c3-3.2 0-6.4 2.6-9.6"/>
+      </g>
+      <path d="M8 44c0-12.7 10.7-23 24-23s24 10.3 24 23" fill="#eaf3ff"/>
+      <path d="M4 44h56c0 5.5-4.5 10-10 10H14C8.5 54 4 49.5 4 44z" fill="#c9dcf0"/>
+      <path d="M24 25.5c2.6 4.6 2.6 9.2 0 13.8M32 22.6v18M40 25.5c-2.6 4.6-2.6 9.2 0 13.8" stroke="#a9c3dd" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+
+    <p class="eyebrow" id="eyebrow"></p>
+    <h1 class="display ask__title" id="headline"></h1>
+
+    <div class="prev" id="prev" hidden>
+      <p class="prev__label" id="prevLabel"></p>
+      <p class="prev__text" id="prevText"></p>
+    </div>
+
+    <p class="ask__body" id="intro"></p>
+
+    <div class="plan">
+      <p class="plan__label">The plan</p>
+      <ol class="plan__list" id="plan"></ol>
+      <a class="btn btn--ghost btn--small plan__wallet" id="walletBtn" target="_blank" rel="noopener" hidden>Add your ticket to Wallet</a>
+    </div>
+
+    <div class="ask__buttons">
+      <button class="btn" id="yes">Yes</button>
+      <button class="btn btn--ghost" id="no">I can't</button>
+    </div>
+  </section>
+
+  <!-- ============ 2. THE STOPS ============ -->
+  <section class="journey" id="journey" aria-live="polite">
+    <p class="eyebrow">In progress</p>
+    <h2 class="display journey__title" id="journeyTitle"></h2>
+    <p class="journey__meta" id="meta"></p>
+    <p class="journey__tools">
+      <button class="linkish" id="backToPlan">← Back to the plan</button>
+      <button class="linkish" id="reset">Start over</button>
+    </p>
+    <ol class="stops" id="stops"></ol>
+
+    <div class="finale" id="finale">
+      <div class="verdict" id="verdict">
+        <p class="verdict__label">Tonight's winner</p>
+        <h3 class="verdict__name" id="champ">—</h3>
+        <p class="verdict__sub" id="champSub"></p>
+      </div>
+
+      <div class="card" id="boardCard">
+        <p class="card__label">Scoreboard</p>
+        <ul class="board" id="board"></ul>
+      </div>
+
+      <h2 class="display finale__title" id="finaleTitle"></h2>
+      <p class="finale__body" id="finaleBody"></p>
+      <div class="ask__buttons" style="margin-top:0;min-height:0">
+        <button class="btn" id="copy">Copy my answer</button>
+        <button class="btn btn--ghost btn--small" id="backFinale">← Go back</button>
+        <span class="copied" id="copied">Copied — now go send it.</span>
+      </div>
+      <p class="signoff">
+        <span id="signoff"></span>
+        <button class="linkish" id="reset2">Start over</button>
+      </p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ================= EDIT THESE =================
+   Everything you need to change lives in CONFIG and STOPS.
+   Text fields accept simple HTML: <em>…</em> highlights, <strong>…</strong> bolds. */
+const CONFIG = {
+  toName:   "",                              // e.g. "[Their name]" — blank keeps the headline generic
+  eyebrow:  "Date night · [Theme]",          // small label above the headline
+  headline: "Let's go find <em>the one</em>.",
+  intro:    "[One or two lines on the idea for the evening.] <strong>[Day] evening.</strong> [What you'll do, and why it'll be fun.]",
+  dateLine: "[Day, Month DD]",               // shown above the stops
+  area:     "[Neighbourhood / city]",        // shown next to the date
+  lastTime: null,                            // optional earlier round, e.g.
+  // lastTime: { name:"[Place from last time]", score:3, note:"[A line about how it went.]" },
+  rateLabel:   "Rate it · 1 to 5",
+  finaleTitle: "So. [Day]?",
+  finaleBody:  "[Meeting time] at [meeting point]. <strong>Say yes.</strong>",
+  answer:      "[Day]. Yes. [Time], [meeting point].",  // copied by "Copy my answer"
+  signoff:     "[A closing line.]",
+  walletUrl:   "",                            // e.g. "https://www.pass2u.net/p/[YOUR-PASS-ID]" — blank hides the button
+  storageKey:  "date-night-planner"           // change it per invite so saved progress never mixes
+};
+
+/* One entry per stop. rate:true asks for a 1–5 score before moving on. */
+const STOPS = [
+  { time:"[6:00 PM] · Meet", name:"[Meeting point]", where:"[Address or landmark]",
+    notes:[
+      "[Where exactly you'll be waiting.] <em>[A small detail that makes it personal.]</em>",
+      "[How you get to the first stop.]"
+    ], cta:"[Head to stop one]" },
+
+  { time:"[6:30 PM] · Stop one", name:"[Place one]", where:"[Address]",
+    notes:[
+      "[Why you picked this place.]",
+      "[What to try here.] <em>[A line to set the bar.]</em>"
+    ], cta:"[On to the next]", rate:true },
+
+  { time:"[7:30 PM] · Stop two", name:"[Place two]", where:"[Address]",
+    notes:[
+      "[Why this one is worth the walk.]",
+      "[Anything to know: closing time, booking, dress code.]"
+    ], cta:"[Call it]", rate:true },
+
+  { time:"[9:00 PM] · Optional", name:"[An optional ending]", where:"[Only if you're both up for it]",
+    notes:[
+      "[Make it clear this part is optional and you'll decide together.]",
+      "[What happens either way.]"
+    ], cta:"[That's the evening]" }
+];
+/* ============================================== */
+
+const $ = id => document.getElementById(id);
+let state = { phase:"ask", current:0, scores:{} };
+
+/* Persistence, in order of preference:
+   1. window.storage  — available when running as a Claude artifact
+   2. localStorage    — used when hosted on a normal web server
+   3. memory only     — if both are blocked (private mode, file:// on some browsers) */
+async function save(){
+  const json = JSON.stringify(state);
+  try { if (window.storage){ await window.storage.set(CONFIG.storageKey, json); return; } } catch(e){}
+  try { localStorage.setItem(CONFIG.storageKey, json); } catch(e){}
+}
+async function load(){
+  try { if (window.storage){
+    const r = await window.storage.get(CONFIG.storageKey);
+    return r && r.value ? JSON.parse(r.value) : null;
+  }} catch(e){}
+  try { const v = localStorage.getItem(CONFIG.storageKey); return v ? JSON.parse(v) : null; } catch(e){}
+  return null;
+}
+
+/* ---------- fill text from CONFIG ---------- */
+$("eyebrow").innerHTML  = CONFIG.eyebrow;
+$("headline").innerHTML = CONFIG.toName ? `${CONFIG.toName}, ${CONFIG.headline.charAt(0).toLowerCase()}${CONFIG.headline.slice(1)}` : CONFIG.headline;
+$("intro").innerHTML    = CONFIG.intro;
+$("meta").innerHTML     = `${CONFIG.dateLine} · <span>${CONFIG.area}</span>`;
+$("journeyTitle").textContent = `${STOPS.length} stops. Here we go.`;
+$("finaleTitle").innerHTML = CONFIG.finaleTitle;
+$("finaleBody").innerHTML  = CONFIG.finaleBody;
+$("signoff").innerHTML     = CONFIG.signoff;
+if (CONFIG.lastTime){
+  $("prev").hidden = false;
+  $("prevLabel").textContent = `Last time · ${CONFIG.lastTime.name}`;
+  $("prevText").innerHTML = CONFIG.lastTime.note || "";
+}
+$("plan").innerHTML = STOPS.map(s=>`<li class="plan__item"><b>${s.time} · ${s.name}</b><br><span>${s.where}</span></li>`).join("");
+
+/* The ticket covers the whole evening, so the Wallet button lives on the plan.
+   ponytail: no device sniffing — a Pass2U link serves Apple and Google Wallet itself. */
+if (CONFIG.walletUrl){
+  $("walletBtn").href = CONFIG.walletUrl;
+  $("walletBtn").hidden = false;
+}
+
+/* ---------- build stops ---------- */
+const stopsEl = $("stops");
+STOPS.forEach((s,i)=>{
+  const li = document.createElement("li");
+  li.className = "stop is-locked";
+  li.dataset.i = i;
+  li.innerHTML = `
+    <span class="stop__dot" aria-hidden="true"></span>
+    <span class="stop__time">${s.time}</span>
+    <h3 class="stop__name">${s.name}</h3>
+    <p class="stop__where">${s.where}</p>
+    <p class="stop__score" data-score></p>
+    <p class="stop__revisit">Tap to revisit ↩</p>
+    <div class="stop__body">
+      ${s.notes.map(n=>`<p class="stop__note">${n}</p>`).join("")}
+      ${s.rate ? `
+        <div class="rate">
+          <p class="rate__label">${CONFIG.rateLabel}</p>
+          <div class="rate__row">
+            ${[1,2,3,4,5].map(n=>`<button class="rate__btn" data-n="${n}" aria-label="${n} out of 5">${n}</button>`).join("")}
+          </div>
+        </div>` : ""}
+      <div class="stop__foot">
+        ${i>0 ? `<button class="btn btn--ghost btn--small" data-back>← Back</button>` : ""}
+        <button class="btn btn--small" data-next ${s.rate?"disabled":""}>${s.rate?"Score it first":s.cta}</button>
+      </div>
+    </div>`;
+  stopsEl.appendChild(li);
+});
+
+function paintScore(i,n){
+  const li = stopsEl.children[i];
+  li.querySelectorAll(".rate__btn").forEach(b=>b.classList.toggle("is-on",+b.dataset.n<=n));
+  const next = li.querySelector("[data-next]");
+  next.disabled = false;
+  next.textContent = STOPS[i].cta;
+  const tag = li.querySelector("[data-score]");
+  tag.textContent = `Scored ${n}/5`;
+  tag.classList.add("has-score");
+}
+
+function render(){
+  Array.from(stopsEl.children).forEach((li,i)=>{
+    li.classList.remove("is-locked","is-current","is-done");
+    if (i < state.current){ li.classList.add("is-done"); li.tabIndex = 0; }
+    else if (i === state.current){ li.classList.add("is-current"); li.removeAttribute("tabindex"); }
+    else { li.classList.add("is-locked"); li.removeAttribute("tabindex"); }
+  });
+  Object.entries(state.scores).forEach(([i,n])=>paintScore(+i,n));
+  const done = state.current >= STOPS.length;
+  $("finale").classList.toggle("is-on", done);
+  if (done) buildFinale();
+}
+
+function goTo(i, scroll){
+  state.current = Math.max(0, Math.min(i, STOPS.length));
+  save();
+  render();
+  if (scroll !== false){
+    const t = state.current < STOPS.length ? stopsEl.children[state.current] : $("finale");
+    t.scrollIntoView({behavior:"smooth", block: state.current < STOPS.length ? "center" : "start"});
+  }
+}
+
+/* ---------- interaction ---------- */
+stopsEl.addEventListener("click", e=>{
+  const r = e.target.closest(".rate__btn");
+  if (r){
+    const i = +r.closest(".stop").dataset.i;
+    state.scores[i] = +r.dataset.n;
+    paintScore(i,+r.dataset.n);
+    save();
+    return;
+  }
+  if (e.target.closest("[data-back]")){ goTo(state.current - 1); return; }
+  const n = e.target.closest("[data-next]");
+  if (n && !n.disabled){ goTo(state.current + 1); return; }
+
+  // tapping a finished stop returns to it
+  const li = e.target.closest(".stop.is-done");
+  if (li) goTo(+li.dataset.i);
+});
+
+stopsEl.addEventListener("keydown", e=>{
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const li = e.target.closest(".stop.is-done");
+  if (li && e.target === li){ e.preventDefault(); goTo(+li.dataset.i); }
+});
+
+/* ---------- finale ---------- */
+function buildFinale(){
+  const rated = STOPS.map((s,i)=> s.rate ? {name:s.name, n:state.scores[i]||0} : null).filter(Boolean);
+  const all = CONFIG.lastTime
+    ? rated.concat([{name:CONFIG.lastTime.name+" (last time)", n:CONFIG.lastTime.score, past:true}])
+    : rated;
+  // no rated stops → no winner or scoreboard
+  $("verdict").hidden = $("boardCard").hidden = !all.length;
+  if (!all.length) return;
+  all.sort((a,b)=>b.n-a.n);
+
+  const top = all[0];
+  const tie = all.filter(r=>r.n===top.n);
+
+  $("champ").textContent = tie.length>1 ? tie.map(t=>t.name).join(" & ") : top.name;
+  $("champSub").textContent =
+    tie.length>1 ? `A dead heat at ${top.n}/5 — which means we have to do this again.`
+    : top.past ? `${top.n}/5, and last time still holds. Which means another round.`
+    : `${top.n}/5 — the best of the night.`;
+
+  $("board").innerHTML =
+    all.map(r=>`<li class="${r.past?"past":""}"><b>${r.name}</b><span>${r.n}/5</span></li>`).join("");
+}
+
+$("copy").addEventListener("click", ()=>{
+  const done = ()=>{
+    $("copied").classList.add("is-on");
+    setTimeout(()=>$("copied").classList.remove("is-on"), 2600);
+  };
+  if (navigator.clipboard) navigator.clipboard.writeText(CONFIG.answer).then(done).catch(done);
+  else done();
+});
+$("backFinale").addEventListener("click", ()=>goTo(STOPS.length - 1));
+
+/* ---------- the ask ---------- */
+const yes = $("yes");
+const no  = $("no");
+
+function showJourney(){
+  state.phase = "journey"; save();
+  $("ask").style.display = "none";
+  $("journey").classList.add("is-on");
+  render();
+  window.scrollTo({top:0});
+}
+function showAsk(){
+  state.phase = "ask"; save();
+  $("journey").classList.remove("is-on");
+  $("ask").style.display = "";
+  window.scrollTo({top:0});
+}
+yes.addEventListener("click", showJourney);
+$("backToPlan").addEventListener("click", showAsk);
+
+/* "I can't" dodges three times while "Yes" grows, then gives in. */
+const excuses = ["I can't","...probably can't","hmm","alright — yes"];
+let dodges = 0;
+function dodge(e){
+  if (dodges >= 3) return;
+  if (e) e.preventDefault();
+  dodges++;
+  no.textContent = excuses[dodges];
+  const x = (Math.random()*110 - 55).toFixed(0);
+  const y = (Math.random()*54 - 27).toFixed(0);
+  no.style.transform = `translate(${x}px, ${y}px) scale(${1 - dodges*.16})`;
+  no.style.fontSize = `${15 - dodges*1.4}px`;
+  no.style.opacity = `${1 - dodges*.18}`;
+  yes.style.transform = `scale(${1 + dodges*.14})`;
+  yes.style.boxShadow = `0 ${10+dodges*6}px ${30+dodges*9}px -12px rgba(255,210,63,1)`;
+  if (dodges >= 3){
+    no.style.transform = "translate(0,0) scale(.82)";
+    no.classList.remove("btn--ghost");
+    no.style.opacity = "1";
+  }
+}
+no.addEventListener("mouseenter", dodge);
+no.addEventListener("click", e=>{
+  if (dodges >= 3){ showJourney(); return; }
+  dodge(e);
+});
+
+/* ---------- reset ---------- */
+function reset(){
+  state = { phase:"ask", current:0, scores:{} };
+  save();
+  stopsEl.querySelectorAll(".rate__btn").forEach(b=>b.classList.remove("is-on"));
+  stopsEl.querySelectorAll("[data-score]").forEach(t=>{t.textContent=""; t.classList.remove("has-score")});
+  STOPS.forEach((s,i)=>{
+    if (!s.rate) return;
+    const n = stopsEl.children[i].querySelector("[data-next]");
+    n.disabled = true; n.textContent = "Score it first";
+  });
+  dodges = 0;
+  no.textContent = excuses[0];
+  no.style.cssText = "";
+  no.className = "btn btn--ghost";
+  yes.style.transform = ""; yes.style.boxShadow = "";
+  render();
+  showAsk();
+}
+$("reset").addEventListener("click", reset);
+$("reset2").addEventListener("click", reset);
+
+/* ---------- restore ---------- */
+(async ()=>{
+  const saved = await load();
+  if (saved && saved.phase === "journey"){
+    state = saved;
+    $("ask").style.display = "none";
+    $("journey").classList.add("is-on");
+  }
+  render();
+})();
+</script>
+</body>
+</html>
